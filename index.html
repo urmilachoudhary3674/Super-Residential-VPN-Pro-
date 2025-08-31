@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Residential VPN Pro</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #fff;
+            --primary-color: #00b894;
+            --primary-hover: #019875;
+            --secondary-color: #74b9ff;
+            --error-color: #ff7675;
+            --border-radius: 16px;
+            --box-shadow: 0 0 12px rgba(0,0,0,0.5);
+        }
+        
+        .light-theme {
+            --bg-color: #f1f1f1;
+            --card-bg: #ffffff;
+            --text-color: #000;
+            --box-shadow: 0 0 12px rgba(0,0,0,0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            max-width: 800px;
+            margin: 2rem auto;
+            box-shadow: var(--box-shadow);
+        }
+        
+        select, button, input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid #444;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            border: none;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            text-align: center;
+            min-height: 2rem;
+        }
+        
+        .ping {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .toggle {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .connection-details {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 184, 148, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .connected {
+            color: var(--primary-color);
+        }
+        
+        .disconnected {
+            color: var(--error-color);
+        }
+        
+        .connecting {
+            color: var(--secondary-color);
+        }
+        
+        .server-option {
+            display: flex;
+            align-items: center;
+        }
+        
+        .server-info {
+            display: flex;
+            flex-direction: column;
+            margin-left: 0.5rem;
+        }
+        
+        .server-name {
+            font-weight: bold;
+        }
+        
+        .server-ping {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+        
+        .ip-display {
+            font-family: monospace;
+            background: rgba(116, 185, 255, 0.1);
+            padding: 0.5rem;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .ai-recommendation {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(116, 185, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .ai-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ai-loading span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin: 0 2px;
+            background-color: var(--secondary-color);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .ai-loading span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .ai-loading span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .error-message {
+            color: var(--error-color);
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .ai-settings {
+            margin-top: 1.5rem;
+        }
+        
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .server-card {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #444;
+        }
+        
+        .server-card:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .server-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(0, 184, 148, 0.1);
+        }
+        
+        .server-card h4 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .flag {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .server-stats {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .server-stat {
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <h1>🌐 AI-Powered Residential VPN Pro</h1>
+
+    <div class="card">
+        <div class="server-grid" id="serverGrid">
+            <!-- Server cards will be populated by JavaScript -->
+        </div>
+
+        <div class="ai-settings">
+            <label>🔧 VPN Configuration</label>
+            <select id="protocol">
+                <option value="wireguard">WireGuard (Fastest)</option>
+                <option value="openvpn">OpenVPN (Most Compatible)</option>
+                <option value="ikev2">IKEv2/IPSec (Most Secure)</option>
+            </select>
+
+            <label>🛡️ Encryption</label>
+            <select id="encryption">
+                <option value="aes256">AES-256 (Most Secure)</option>
+                <option value="chacha20">ChaCha20 (Fast & Secure)</option>
+            </select>
+
+            <div class="toggle">
+                <label>🌙 Dark Mode</label>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <div class="toggle">
+                <label>🤖 Enable AI Recommendations</label>
+                <label class="switch">
+                    <input type="checkbox" id="aiToggle" checked>
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <button id="connectButton" onclick="toggleVPN()">🔌 Connect</button>
+
+        <div class="status disconnected" id="status">Disconnected</div>
+        <div class="ping" id="pingInfo"></div>
+        
+        <div class="connection-details" id="connectionDetails" style="display: none;">
+            <div class="detail-row">
+                <span class="detail-label">Server Location:</span>
+                <span id="detailLocation"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Protocol:</span>
+                <span id="detailProtocol"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Encryption:</span>
+                <span id="detailEncryption"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Connection Time:</span>
+                <span id="detailTime"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Data Transferred:</span>
+                <span id="detailData">0 MB</span>
+            </div>
+        </div>
+        
+        <div class="ip-display" id="ipDisplay">
+            Your IP: <span id="currentIp">Loading...</span>
+        </div>
+        
+        <div class="ai-recommendation hidden" id="aiRecommendation">
+            <h3>🤖 AI Recommendation</h3>
+            <div id="aiRecommendationText"></div>
+        </div>
+        
+        <div class="error-message hidden" id="errorMessage"></div>
+    </div>
+
+    <script>
+        // Server data - in a real app, this would come from an API
+        const servers = [
+            { id: 'us-ny', name: 'New York', country: '🇺🇸', code: 'US', ping: 48, ip: '192.203.230.10', load: 32, security: 'High' },
+            { id: 'uk-ln', name: 'London', country: '🇬🇧', code: 'UK', ping: 63, ip: '158.155.25.45', load: 45, security: 'High' },
+            { id: 'in-mb', name: 'Mumbai', country: '🇮🇳', code: 'IN', ping: 29, ip: '117.240.59.126', load: 28, security: 'Medium' },
+            { id: 'bh-ma', name: 'Manama', country: '🇧🇭', code: 'BH', ping: 41, ip: '91.187.65.18', load: 37, security: 'High' },
+            { id: 'jp-ty', name: 'Tokyo', country: '🇯🇵', code: 'JP', ping: 80, ip: '210.138.184.59', load: 52, security: 'High' },
+            { id: 'sg-sg', name: 'Singapore', country: '🇸🇬', code: 'SG', ping: 65, ip: '203.116.206.109', load: 41, security: 'High' },
+            { id: 'de-bl', name: 'Berlin', country: '🇩🇪', code: 'DE', ping: 72, ip: '178.162.203.37', load: 38, security: 'High' },
+            { id: 'ca-to', name: 'Toronto', country: '🇨🇦', code: 'CA', ping: 55, ip: '154.11.228.93', load: 34, security: 'High' }
+        ];
+
+        // DOM Elements
+        const status = document.getElementById("status");
+        const pingInfo = document.getElementById("pingInfo");
+        const themeToggle = document.getElementById("themeToggle");
+        const aiToggle = document.getElementById("aiToggle");
+        const connectButton = document.getElementById("connectButton");
+        const progressContainer = document.getElementById("progressContainer");
+        const progressBar = document.getElementById("progressBar");
+        const connectionDetails = document.getElementById("connectionDetails");
+        const detailLocation = document.getElementById("detailLocation");
+        const detailProtocol = document.getElementById("detailProtocol");
+        const detailEncryption = document.getElementById("detailEncryption");
+        const detailTime = document.getElementById("detailTime");
+        const detailData = document.getElementById("detailData");
+        const currentIp = document.getElementById("currentIp");
+        const ipDisplay = document.getElementById("ipDisplay");
+        const aiRecommendation = document.getElementById("aiRecommendation");
+        const aiRecommendationText = document.getElementById("aiRecommendationText");
+        const errorMessage = document.getElementById("errorMessage");
+        const serverGrid = document.getElementById("serverGrid");
+        const protocolSelect = document.getElementById("protocol");
+        const encryptionSelect = document.getElementById("encryption");
+        
+        // State variables
+        let isConnected = false;
+        let connectionStartTime = null;
+        let dataTransferred = 0;
+        let dataInterval = null;
+        let connectionTimeout = null;
+        let originalIp = "";
+        let selectedServer = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Populate server grid
+            renderServerCards();
+            
+            // Simulate fetching real IP
+            setTimeout(() => {
+                // Generate a random IP for demo purposes
+                originalIp = `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+                currentIp.textContent = originalIp;
+            }, 1000);
+            
+            // Check for saved theme preference
+            if (localStorage.getItem('vpnTheme') === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggle.checked = true;
+            }
+            
+            // Check for saved AI preference
+            if (localStorage.getItem('aiEnabled') === 'false') {
+                aiToggle.checked = false;
+            }
+        });
+        
+        // Theme toggle
+        themeToggle.addEventListener("change", () => {
+            document.body.classList.toggle('light-theme');
+            localStorage.setItem('vpnTheme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+        });
+        
+        // AI toggle
+        aiToggle.addEventListener("change", () => {
+            localStorage.setItem('aiEnabled', aiToggle.checked ? 'true' : 'false');
+            if (aiToggle.checked && selectedServer) {
+                getAIRecommendation(selectedServer);
+            } else {
+                aiRecommendation.classList.add('hidden');
+            }
+        });
+        
+        // Render server cards
+        function renderServerCards() {
+            serverGrid.innerHTML = '';
+            servers.forEach(server => {
+                const card = document.createElement('div');
+                card.className = 'server-card';
+                card.id = `server-${server.id}`;
+                card.innerHTML = `
+                    <h4><span class="flag">${server.country}</span> ${server.name}</h4>
+                    <div class="server-stats">
+                        <div class="server-stat"><span>Ping:</span> <span>${server.ping}ms</span></div>
+                        <div class="server-stat"><span>Load:</span> <span>${server.load}%</span></div>
+                        <div class="server-stat"><span>Security:</span> <span>${server.security}</span></div>
+                    </div>
+                `;
+                card.addEventListener('click', () => selectServer(server));
+                serverGrid.appendChild(card);
+            });
+        }
+        
+        // Select server
+        function selectServer(server) {
+            // Deselect all
+            document.querySelectorAll('.server-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select new one
+            const card = document.getElementById(`server-${server.id}`);
+            card.classList.add('selected');
+            
+            selectedServer = server;
+            pingInfo.textContent = `Ping: ${server.ping}ms`;
+            
+            // Get AI recommendation if enabled
+            if (aiToggle.checked) {
+                getAIRecommendation(server);
+            } else {
+                aiRecommendation.classList.add('hidden');
+            }
+        }
+        
+        // Get AI recommendation
+        async function getAIRecommendation(server) {
+            aiRecommendation.classList.remove('hidden');
+            aiRecommendationText.innerHTML = `
+                <div class="ai-loading">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            
+            try {
+                // In a real implementation, you would call your backend API here
+                // which would then call the Gemini API with your protected key
+                // For this demo, we'll simulate the response
+                
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Simulated AI response based on server
+                let response;
+                if (server.load > 60) {
+                    response = `The ${server.name} server is currently experiencing high load (${server.load}%). For better performance, consider connecting to a less busy server like Singapore or Toronto.`;
+                } else if (server.ping > 70) {
+                    response = `The ${server.name} server has higher than average latency (${server.ping}ms). For faster speeds, you might prefer the Mumbai server with lower ping.`;
+                } else if (server.security === 'Medium') {
+                    response = `The ${server.name} server has good performance but only medium security rating. For sensitive activities, enable AES-256 encryption or choose a High security server.`;
+                } else {
+                    response = `The ${server.name} server is an excellent choice with low latency (${server.ping}ms), moderate load (${server.load}%), and high security. Ideal for most browsing and streaming needs.`;
+                }
+                
+                aiRecommendationText.innerHTML = response;
+            } catch (error) {
+                console.error("AI recommendation error:", error);
+                aiRecommendationText.innerHTML = "Could not get AI recommendation at this time. Please try again later.";
+            }
+        }
+        
+        // Toggle VPN connection
+        function toggleVPN() {
+            if (isConnected) {
+                disconnectVPN();
+            } else {
+                connectVPN();
+            }
+        }
+        
+        // Connect VPN
+        function connectVPN() {
+            if (!selectedServer) {
+                showError("Please select a server first");
+                return;
+            }
+            
+            const protocol = protocolSelect.value;
+            const encryption = encryptionSelect.value;
+            
+            // Update UI for connecting state
+            status.textContent = "Connecting...";
+            status.className = "status connecting";
+            connectButton.disabled = true;
+            progressContainer.style.display = "block";
+            connectionDetails.style.display = "none";
+            hideError();
+            
+            // Simulate connection progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress === 100) {
+                    clearInterval(progressInterval);
+                    connectionComplete();
+                }
+            }, 200);
+            
+            function connectionComplete() {
+                // Set connection time
+                connectionStartTime = new Date();
+                isConnected = true;
+                
+                // Update UI for connected state
+                status.textContent = "Connected";
+                status.className = "status connected";
+                connectButton.textContent = "🔒 Disconnect";
+                connectButton.disabled = false;
+                progressContainer.style.display = "none";
+                connectionDetails.style.display = "block";
+                
+                // Update connection details
+                detailLocation.textContent = `${selectedServer.country} ${selectedServer.name}`;
+                detailProtocol.textContent = protocolSelect.options[protocolSelect.selectedIndex].text;
+                detailEncryption.textContent = encryptionSelect.options[encryptionSelect.selectedIndex].text;
+                updateConnectionTime();
+                
+                // Start data transfer simulation
+                dataInterval = setInterval(() => {
+                    dataTransferred += Math.random() * 2;
+                    detailData.textContent = `${dataTransferred.toFixed(2)} MB`;
+                }, 1000);
+                
+                // Update IP address to show VPN IP
+                currentIp.textContent = selectedServer.ip;
+                ipDisplay.style.backgroundColor = "rgba(0, 184, 148, 0.2)";
+                
+                // Show notification
+                showNotification(`VPN connected to ${selectedServer.name}`);
+                
+                // Get post-connection AI tips if enabled
+                if (aiToggle.checked) {
+                    getPostConnectionTips();
+                }
+            }
+        }
+        
+        // Get post-connection AI tips
+        async function getPostConnectionTips() {
+            try {
+                // In a real implementation, this would call your backend API
+                // For demo, we'll simulate a response after a delay
+                
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Simulated AI response
+                const tip = `Now connected to ${selectedServer.name}. For optimal performance with your current settings (${protocolSelect.value.toUpperCase()} + ${encryptionSelect.value}), consider disabling bandwidth-heavy applications during peak hours.`;
+                
+                showNotification(`AI Tip: ${tip}`);
+            } catch (error) {
+                console.error("Failed to get post-connection tips:", error);
+            }
+        }
+        
+        // Disconnect VPN
+        function disconnectVPN() {
+            // Clear any pending connection attempt
+            if (connectionTimeout) clearTimeout(connectionTimeout);
+            
+            // Update UI for disconnecting state
+            status.textContent = "Disconnecting...";
+            status.className = "status connecting";
+            connectButton.disabled = true;
+            hideError();
+            
+            // Simulate disconnection delay
+            setTimeout(() => {
+                // Clear data transfer interval
+                if (dataInterval) clearInterval(dataInterval);
+                
+                // Reset state
+                isConnected = false;
+                dataTransferred = 0;
+                
+                // Update UI for disconnected state
+                status.textContent = "Disconnected";
+                status.className = "status disconnected";
+                connectButton.textContent = "🔌 Connect";
+                connectButton.disabled = false;
+                connectionDetails.style.display = "none";
+                progressContainer.style.display = "none";
+                progressBar.style.width = "0";
+                
+                // Restore original IP
+                currentIp.textContent = originalIp;
+                ipDisplay.style.backgroundColor = "rgba(116, 185, 255, 0.1)";
+                
+                // Show notification
+                showNotification("VPN disconnected");
+            }, 800);
+        }
+        
+        // Update connection time
+        function updateConnectionTime() {
+            if (!isConnected) return;
+            
+            const now = new Date();
+            const diff = Math.floor((now - connectionStartTime) / 1000);
+            const hours = Math.floor(diff / 3600);
+            const minutes = Math.floor((diff % 3600) / 60);
+            const seconds = diff % 60;
+            
+            detailTime.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            setTimeout(updateConnectionTime, 1000);
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            // In a real app, you would use the Notifications API
+            // For this demo, we'll just log to console
+            console.log(`Notification: ${message}`);
+            
+            // You could also implement a custom notification UI
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = 'var(--primary-color)';
+            notification.style.color = 'white';
+            notification.style.padding = '10px 20px';
+            notification.style.borderRadius = '5px';
+            notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+            notification.style.zIndex = '1000';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+        
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+        
+        // Hide error message
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
